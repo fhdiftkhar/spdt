@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mars Turbo Fiber - ISP Management</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      margin: 0;
+      padding: 20px;
+    }
+    .toolbar {
+      max-width: 720px;
+      margin: 0 auto 16px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-note {
+      font-size: 13px;
+      color: #475569;
+    }
+    .btn-print {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+    .btn-print:hover {
+      background: #1e293b;
+    }
+    .btn-print:active {
+      transform: scale(0.99);
+    }
+    .bill-container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    .header {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0 0 4px 0;
+      font-size: 20px;
+      color: #0f172a;
+    }
+    .brand .sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .brand .tagline {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .bill-meta-top {
+      text-align: right;
+      font-size: 13px;
+      color: #334155;
+    }
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    .details-col p {
+      margin: 5px 0;
+    }
+    .label {
+      font-weight: 600;
+      color: #0f172a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    th {
+      background: #f8fafc;
+      color: #0f172a;
+      text-align: left;
+      padding: 12px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    th:last-child, td:last-child {
+      text-align: right;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    tr.total-row td {
+      font-weight: 700;
+      font-size: 16px;
+      color: #0f172a;
+      background: #f8fafc;
+      border-top: 2px solid #0f172a;
+      border-bottom: 2px solid #0f172a;
+    }
+    .footer-info {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.6;
+    }
+    .footer-info p {
+      margin: 4px 0;
+    }
+    .legal-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legal-footer a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      .bill-container {
+        padding: 20px;
+      }
+      .details-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .bill-meta-top {
+        text-align: left;
+      }
+    }
+
+    /* Hide toolbar & shadows when printing / saving as PDF */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .bill-container {
+        box-shadow: none;
+        border-radius: 0;
+        padding: 10px;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="toolbar-note">Review your bill below, then tap to save as PDF.</span>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <div class="bill-container">
+    <div class="header">
+      <div class="brand">
+        <h1>Mars Turbo Fiber - ISP Management</h1>
+        <div class="sub">Mars Turbo Fiber Net</div>
+        <div class="tagline">Ultra-Fast Fiber Internet</div>
+      </div>
+      <div class="bill-meta-top">
+        <div><span class="label">Bill #:</span> <span id="billNo"></span></div>
+        <div><span class="label">Bill Date:</span> <span id="billDate"></span></div>
+        <div><span class="label">Due Date:</span> <span id="dueDate"></span></div>
+      </div>
+    </div>
+
+    <div class="details-grid">
+      <div class="details-col">
+        <p><span class="label">User ID:</span> <span id="userId"></span></p>
+        <p><span class="label">Name:</span> <span id="name"></span></p>
+        <p><span class="label">Phone:</span> <span id="phone"></span></p>
+        <p><span class="label">CNIC:</span> <span id="cnic"></span></p>
+      </div>
+      <div class="details-col">
+        <p><span class="label">Area:</span> <span id="area"></span></p>
+        <p><span class="label">Address:</span> <span id="address"></span></p>
+        <p><span class="label">Package:</span> <span id="packageName"></span></p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>DESCRIPTION</th>
+          <th>AMOUNT (PKR)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Monthly Subscription Fee (<span id="packageDesc"></span>)</td>
+          <td id="monthlyFee"></td>
+        </tr>
+        <tr>
+          <td>Previous Balance</td>
+          <td id="prevBalance"></td>
+        </tr>
+        <tr class="total-row">
+          <td>Total Due</td>
+          <td id="totalDue"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer-info">
+      <p><span class="label">Total Amount Due:</span> <span id="totalAmountDueText"></span></p>
+      <p>Please pay before due date to avoid service interruption.</p>
+      <p><span class="label">Payment Methods:</span> Cash | Easypaisa(03101589937)</p>
+      <p><span class="label">Support (Call/ Whatsapp):</span> 03101589937</p>
+      <p>This is a computer-generated bill. No signature required.</p>
+    </div>
+
+    <div class="legal-footer">
+      <span>©2026 Mars Turbo Fiber Net - All Rights Reserved</span>
+    </div>
+  </div>
+
+  <script>
+    (function populateBill() {
+      const params = new URLSearchParams(window.location.search);
+
+      const getParam = (keys, fallback) => {
+        for (const key of keys) {
+          const val = params.get(key);
+          if (val !== null && val.trim() !== "") return val;
+        }
+        return fallback;
+      };
+
+      const userId = getParam(["userId", "user_id"], "MTF-002");
+      const billDate = getParam(["billDate", "bill_date"], "2026-11-13");
+      const dueDate = getParam(["dueDate", "due_date"], "2026-10-09");
+      const billNo = getParam(["billNo", "bill_no", "invoiceNo"], `${userId}-${billDate.replace(/-/g, "")}`);
+      const cnic = getParam(["cnic"], "12345-6789012-4");
+      const area = getParam(["area"], "Johar Town");
+      const address = getParam(["address"], "Flat #3, Johar Town, Lahore");
+      const name = getParam(["name"], "Sara Ali");
+      const phone = getParam(["phone"], "03217654321");
+      const packageName = getParam(["package", "packageName", "package_name"], "Mars Premium 50Mbps");
+      const monthlyFee = getParam(["monthlyFee", "monthly_fee", "fee"], "3,500");
+      const prevBalance = getParam(["prevBalance", "prev_balance", "balance"], "3,500");
+      const totalDue = getParam(["totalDue", "total_due", "total"], "PKR 7,000");
+
+      document.getElementById("userId").textContent = userId;
+      document.getElementById("billDate").textContent = billDate;
+      document.getElementById("dueDate").textContent = dueDate;
+      document.getElementById("billNo").textContent = billNo;
+      document.getElementById("cnic").textContent = cnic;
+      document.getElementById("area").textContent = area;
+      document.getElementById("address").textContent = address;
+      document.getElementById("name").textContent = name;
+      document.getElementById("phone").textContent = phone;
+      document.getElementById("packageName").textContent = packageName;
+      document.getElementById("packageDesc").textContent = packageName;
+      document.getElementById("monthlyFee").textContent = monthlyFee;
+      document.getElementById("prevBalance").textContent = prevBalance;
+      document.getElementById("totalDue").textContent = totalDue;
+      document.getElementById("totalAmountDueText").textContent = totalDue;
+    })();
+  </script>
+</body>
+</html>
